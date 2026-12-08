@@ -1,216 +1,174 @@
-# 🧠🌍 Proyecto Taller de Base de Datos: Felicidad Mundial y Salud Mental
+# Taller de Base de Datos: Integración NoSQL (MongoDB + Redis)
 
-Proyecto de análisis de datos que utiliza **dos bases de datos NoSQL** con roles complementarios para cruzar información de bienestar a nivel mundial:
+Aplicación web desarrollada en **Streamlit** para consultar y cruzar datos provenientes de dos motores NoSQL:
 
-| Base de datos | Tipo | Dataset | Uso en el proyecto |
-|---|---|---|---|
-| 🍃 **MongoDB** | Documental | World Happiness Report | Ranking, puntaje de felicidad, PIB, apoyo social, corrupción, etc. por país y año |
-| ⚡ **Redis** | Clave-valor (en memoria) | Mental Health Dataset | Respuestas de encuestas de salud mental: historial familiar, tratamiento, ocupación, aislamiento, estrés |
-
-La idea central es **combinar ambas fuentes** para responder preguntas como: *¿los países más felices tienen también mejores indicadores de salud mental?*
+- **MongoDB:** reportes de felicidad mundial (*World Happiness Report*, 2015–2019).
+- **Redis:** encuestas de salud mental (*Mental Health Dataset*) almacenadas como estructuras *hash*.
 
 ---
 
-## 📑 Tabla de contenidos
+## Tabla de contenidos
 
-- [Objetivo](#-objetivo)
-- [Tecnologías](#-tecnologías)
-- [Estructura del proyecto](#-estructura-del-proyecto)
-- [Datasets](#-datasets)
-- [Instalación](#-instalación)
-- [Cómo usar el proyecto](#-cómo-usar-el-proyecto)
-- [Consultas y análisis incluidos](#-consultas-y-análisis-incluidos)
-- [Autor](#-autor)
-
----
-
-## 🎯 Objetivo
-
-- Cargar y consultar datos en **MongoDB** (indicadores de felicidad y economía por país).
-- Cargar y consultar datos en **Redis** (encuestas de salud mental).
-- **Cruzar la información** de ambas bases por país para obtener conclusiones que no se verían analizando cada fuente por separado.
-- Generar **gráficos** que faciliten la interpretación de los resultados.
+- [Funcionalidades](#funcionalidades)
+- [Requisitos previos](#requisitos-previos)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Instalación](#instalación)
+- [Carga de datos](#carga-de-datos)
+- [Ejecución](#ejecución)
+- [Configuración](#configuración)
+- [Solución de problemas](#solución-de-problemas)
 
 ---
 
-## 🛠 Tecnologías
+## Funcionalidades
 
-- **Python 3**
-- **MongoDB** (`pymongo`)
-- **Redis** (`redis-py`)
-- **Pandas** para manipulación de datos
-- **Matplotlib** para los gráficos
-- **VS Code** + entorno virtual (`.venv`)
+La aplicación (`aplicacion.py`) está organizada en cinco secciones principales para facilitar la exploración y evaluación de los datos:
 
-> 📝 Ajusta esta lista según las librerías que realmente uses en tus scripts.
+1. **Presentación del proyecto:** vista general de la arquitectura y verificación en tiempo real del estado de conexión con ambas bases.
+2. **Consultas en MongoDB:** cálculo del promedio global de felicidad, listado de países con puntaje superior a 7.5, ranking de los 10 países con mayor PIB per cápita y evolución histórica de Chile.
+3. **Consultas en Redis:** análisis de la tasa de tratamiento según ocupación, relación entre encierro y niveles de estrés, top 5 de países con mayor participación e identificación de casos críticos.
+4. **Análisis cruzado (MongoDB + Redis):** gráfico de dispersión que cruza el puntaje de felicidad con el porcentaje de estrés creciente por país.
+5. **Código fuente:** sección de referencia que expone las consultas implementadas en cada motor.
 
 ---
 
-## 📂 Estructura del proyecto
+## Requisitos previos
 
-```
-Proyecto taller de base de datos/
-│
-├── aplicacion.py                  # Aplicación principal
-├── README.md
-│
-├── World Happiness Report/        # Dataset de felicidad (MongoDB)
-├── Menbtal Health Dataset/        # Dataset de salud mental (Redis)
-│
-├── script_de_mongo/               # Scripts que consultan MongoDB
-│   ├── Evolución del Ranking y Puntaje.py
-│   ├── pib total de todos los paises.py
-│   ├── promedio sobre 7.5.py
-│   └── promedio_de_felicidad.py
-│
-├── scrips_de_redis/               # Scripts que cargan y consultan Redis
-│   ├── scrib subir datos redis.py
-│   ├── Comparativa_Historia_Familiar.py
-│   ├── Distribución de Tratamiento según Ocupación.py
-│   ├── Relación entre Días en Aislamiento (...).py
-│   ├── Top_5_de_paises_mas_encuestados.py
-│   ├── personas_en_situacion_en_riesgo.py
-│   ├── grafico.py
-│   └── Mental Health Dataset.csv
-│
-├── mongo_redis_consultas/         # Consultas que CRUZAN MongoDB + Redis
-│   ├── casos de seguridad y corupcion.py
-│   ├── Clasificacion geografica.py
-│   ├── consultas.py
-│   ├── Correlación entre PIB Apoyo Social (...).py
-│   └── Países Felices con Altos Índices de Estrés.py
-│
-├── graficos_mongo/                # Gráficos generados con datos de MongoDB
-└── imagenes_de_redis_consultas/   # Gráficos generados con datos de Redis
+Para levantar el entorno de manera local necesitarás tener instalado lo siguiente:
+
+- **Python:** versión 3.10 o superior (se recomienda 3.12).
+- **MongoDB:** servidor en ejecución en `localhost:27017` junto con [MongoDB Database Tools](https://www.mongodb.com/try/download/database-tools) (`mongoimport`) disponible en el `PATH` del sistema.
+- **Redis:** servidor en ejecución en `localhost:6379`.
+
+---
+
+## Estructura del proyecto
+
+```text
+.
+├── aplicacion.py                          # Aplicación principal (Streamlit)
+├── README.md                              # Documentación del proyecto
+├── World Happiness Reporty/               # Datasets CSV de felicidad mundial
+│   ├── 2015.csv
+│   ├── 2016.csv
+│   ├── 2017.csv
+│   ├── 2018.csv
+│   └── 2019.csv
+├── scrips_de_redis/
+│   ├── Mental Health Dataset.csv          # Dataset de salud mental
+│   ├── scrib subir datos redis.py         # Script de ingesta hacia Redis
+│   └── ...                                # Scripts de consultas y gráficos
+├── script_de_mongo/                       # Consultas independientes para MongoDB
+└── mongo_redis_consultas/                 # Consultas cruzadas de ejemplo
 ```
 
----
-
-## 📊 Datasets
-
-### 🌍 World Happiness Report (MongoDB)
-Reporte anual que mide la felicidad de los países. Incluye variables como:
-- Ranking y puntaje de felicidad
-- PIB per cápita
-- Apoyo social
-- Percepción de corrupción
-- Libertad y esperanza de vida saludable
-
-### 🧠 Mental Health Dataset (Redis)
-Encuesta sobre salud mental con variables como:
-- País del encuestado
-- Ocupación
-- Historial familiar de enfermedad mental
-- Si ha recibido tratamiento
-- Días en aislamiento
-- Nivel de estrés
+> **Nota:** Algunos directorios y archivos conservan sus nombres originales (`World Happiness Reporty`, `scrips_de_redis`, `scrib subir datos redis.py`) para evitar romper las rutas internas referenciadas en el código.
 
 ---
 
-## ⚙️ Instalación
+## Instalación
 
-### 1. Requisitos previos
-- [Python 3.10+](https://www.python.org/downloads/)
-- [MongoDB](https://www.mongodb.com/try/download/community) en ejecución (por defecto en `localhost:27017`)
-- [Redis](https://redis.io/download) en ejecución (por defecto en `localhost:6379`)
+1. Abre una terminal en la carpeta raíz del proyecto.
+2. Crea y activa un entorno virtual para aislar las dependencias:
 
-### 2. Clonar el repositorio
+   - **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - **Windows (CMD):**
+     ```bat
+     python -m venv .venv
+     .venv\Scripts\activate.bat
+     ```
+   - **Linux / macOS:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+
+3. Instala las librerías necesarias:
+
+   ```bash
+   pip install streamlit pymongo redis plotly
+   ```
+
+---
+
+## Carga de datos
+
+Antes de iniciar la interfaz web, asegúrate de que ambos servicios estén activos y poblados con sus respectivos conjuntos de datos.
+
+### 1. Verificar servicios activos
+
+Ejecuta estos comandos para confirmar que tanto MongoDB como Redis responden correctamente:
+
 ```bash
-git clone https://github.com/ThePhantomPain0/Proyecto-base-de-datos.git
-cd Proyecto-base-de-datos
+mongosh --eval "db.runCommand({ ping: 1 })"
+redis-cli ping
 ```
 
-### 3. Crear y activar el entorno virtual
+### 2. Importar datos en MongoDB
+
+La aplicación busca la base de datos `añosdeinvestigacion` con una colección por cada año (`2015` a `2019`). Desde la raíz del proyecto, carga cada archivo CSV:
+
 ```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# Linux / macOS
-source .venv/bin/activate
+mongoimport --db añosdeinvestigacion --collection 2015 --type csv --headerline --file "World Happiness Reporty/2015.csv"
+mongoimport --db añosdeinvestigacion --collection 2016 --type csv --headerline --file "World Happiness Reporty/2016.csv"
+mongoimport --db añosdeinvestigacion --collection 2017 --type csv --headerline --file "World Happiness Reporty/2017.csv"
+mongoimport --db añosdeinvestigacion --collection 2018 --type csv --headerline --file "World Happiness Reporty/2018.csv"
+mongoimport --db añosdeinvestigacion --collection 2019 --type csv --headerline --file "World Happiness Reporty/2019.csv"
 ```
 
-### 4. Instalar dependencias
-```bash
-pip install pymongo redis pandas matplotlib
-```
+### 3. Importar datos en Redis
 
----
+Ejecuta el script de carga para procesar `Mental Health Dataset.csv` e insertar cada fila como un *hash* bajo el formato de clave `encuesta:<id>`:
 
-## 🚀 Cómo usar el proyecto
-
-**1. Cargar los datos de salud mental en Redis**
 ```bash
 python "scrips_de_redis/scrib subir datos redis.py"
 ```
 
-**2. Cargar los datos de felicidad en MongoDB**
-Importa el contenido de la carpeta `World Happiness Report` a tu base de datos MongoDB.
+Al terminar, la consola confirmará la cantidad total de encuestas almacenadas en memoria.
 
-**3. Ejecutar consultas por separado**
+---
+
+## Ejecución
+
+Con los servicios levantados y los datos importados, inicia la aplicación desde la raíz del proyecto:
+
 ```bash
-python "script_de_mongo/promedio_de_felicidad.py"
-python "scrips_de_redis/Top_5_de_paises_mas_encuestados.py"
+streamlit run aplicacion.py
 ```
 
-**4. Ejecutar los análisis cruzados**
-```bash
-python "mongo_redis_consultas/consultas.py"
-```
-
-**5. Ejecutar la aplicación principal**
-```bash
-python aplicacion.py
-```
+Abre en tu navegador la dirección local que indique la terminal (por defecto `http://localhost:8501`).
 
 ---
 
-## 🔎 Consultas y análisis incluidos
+## Configuración
 
-### 🍃 MongoDB (`script_de_mongo/`)
-| Script | Descripción |
-|---|---|
-| `promedio_de_felicidad.py` | Promedio del puntaje de felicidad por país |
-| `promedio sobre 7.5.py` | Países con promedio de felicidad superior a 7.5 |
-| `pib total de todos los paises.py` | PIB total por país |
-| `Evolución del Ranking y Puntaje.py` | Cambio del ranking y puntaje a lo largo de los años |
+Los parámetros de conexión se encuentran definidos directamente en `aplicacion.py`:
 
-### ⚡ Redis (`scrips_de_redis/`)
-| Script | Descripción |
-|---|---|
-| `scrib subir datos redis.py` | Carga el CSV de salud mental en Redis |
-| `Top_5_de_paises_mas_encuestados.py` | Los 5 países con más encuestados |
-| `Comparativa_Historia_Familiar.py` | Comparación según historial familiar de salud mental |
-| `Distribución de Tratamiento según Ocupación.py` | Tratamiento recibido según ocupación |
-| `Relación entre Días en Aislamiento (...).py` | Relación entre días de aislamiento y otra variable |
-| `personas_en_situacion_en_riesgo.py` | Identificación de personas en situación de riesgo |
-| `grafico.py` | Generación de gráficos |
+| Servicio | URI / Host | Puerto | Base de datos |
+| :--- | :--- | :--- | :--- |
+| **MongoDB** | `mongodb://localhost:27017/` | `27017` | `añosdeinvestigacion` |
+| **Redis** | `localhost` | `6379` | `0` |
 
-### 🔗 Cruce MongoDB + Redis (`mongo_redis_consultas/`)
-| Script | Descripción |
-|---|---|
-| `Países Felices con Altos Índices de Estrés.py` | Países con alta felicidad pero también alto estrés reportado |
-| `Correlación entre PIB Apoyo Social (...).py` | Correlación entre PIB y apoyo social |
-| `casos de seguridad y corupcion.py` | Relación entre seguridad, corrupción y salud mental |
-| `Clasificacion geografica.py` | Clasificación de resultados por región geográfica |
-| `consultas.py` | Consultas generales que combinan ambas bases |
+Si trabajas con puertos distintos o credenciales personalizadas, actualiza estas constantes en el archivo principal antes de correr la app.
 
 ---
 
-## 🖼 Gráficos
+## Solución de problemas
 
-Los resultados visuales se guardan en:
-- `graficos_mongo/` → gráficos de felicidad, PIB y ranking
-- `imagenes_de_redis_consultas/` → gráficos de salud mental
-
----
-
-## 👤 Autor
-
-**ThePhantomPain0**
-🔗 [github.com/ThePhantomPain0](https://github.com/ThePhantomPain0)
+| Síntoma | Causa probable | Solución |
+| :--- | :--- | :--- |
+| **Error de conexión a MongoDB** | El servicio está detenido o la base no existe. | Inicia el servicio `mongod` y verifica que existan las colecciones `2015`–`2019` en `añosdeinvestigacion`. |
+| **Datos vacíos en MongoDB** | Nombres de colección incorrectos. | Revisa que las colecciones se llamen exactamente `2015`, `2016`, `2017`, `2018` y `2019`. |
+| **Error al cargar datos de Redis** | El servidor está apagado o la base está vacía. | Verifica con `redis-cli DBSIZE` si hay claves cargadas o vuelve a ejecutar `scrib subir datos redis.py`. |
+| **`ModuleNotFoundError`** | Las dependencias se instalaron fuera del entorno activo. | Activa tu entorno virtual y ejecuta `pip install streamlit pymongo redis plotly`. |
+| **Datos desactualizados en pantalla** | Caché persistente de Streamlit (`@st.cache_data`). | Utiliza los botones **Limpiar Cache** o **Reconectar** disponibles en la barra lateral. |
 
 ---
 
-⭐ Si te gustó el proyecto, ¡dale una estrella al repositorio!
+## Notas adicionales
+
+Los directorios `script_de_mongo/`, `scrips_de_redis/` y `mongo_redis_consultas/` reúnen scripts independientes que puedes ejecutar por separado para probar consultas puntuales fuera de la aplicación web.
